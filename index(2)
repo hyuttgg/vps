@@ -1,0 +1,3512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="ASCII Library Management Tool – Cross-platform book borrowing system developed by Khanh 2007">
+    <meta name="keywords" content="library, management, tool, books, database, cross-platform, python">
+    <meta name="author" content="Khanh 2007">
+    <meta name="theme-color" content="#7c3aed">
+    <title>ASCII Library Management Tool – Download Center</title>
+    <link rel="shortcut icon" href="developer.png" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" href="images.jpg" type="image/x-icon">
+    <style>
+        /* ── Reset ── */
+        *, *::before, *::after {
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+        }
+        html { font-size: 16px; scroll-behavior: smooth; }
+
+        /* ── CSS Variables ── */
+        :root {
+            --purple: #7c3aed;
+            --purple-dim: rgba(124,58,237,0.18);
+            --blue: #3b82f6;
+            --pink: #ec4899;
+            --emerald: #10b981;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --surface: rgba(255,255,255,0.04);
+            --border: rgba(255,255,255,0.08);
+            --border-purple: rgba(124,58,237,0.35);
+            --radius-sm: 10px;
+            --radius: 16px;
+            --radius-lg: 24px;
+            --shadow-purple: 0 0 40px rgba(124,58,237,0.18);
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0714; }
+        ::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9f5cf0; }
+
+        /* ── Body & Aurora Background ── */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0714;
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ── Video Background ── */
+        #bg-video {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.25; /* Makes the video transparent to synchronize with UI */
+        }
+
+        /* ── Canvas Aurora ── */
+        #aurora-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* ── Dot Grid Overlay ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(124,58,237,0.07) 1px, transparent 1px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Sticky Navbar ── */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            background: rgba(8,6,17,0.8);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 58px;
+            gap: 16px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #c4b5fd;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .nav-logo .logo-dot {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #7c3aed, #3b82f6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+            background: rgba(124,58,237,0.12);
+        }
+
+        .nav-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px 12px;
+            transition: border-color 0.2s;
+        }
+
+        .nav-search:focus-within {
+            border-color: var(--border-purple);
+        }
+
+        .nav-search input {
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-family: inherit;
+            width: 180px;
+        }
+
+        .nav-search input::placeholder { color: var(--text-muted); }
+
+        .nav-search svg { color: var(--text-muted); flex-shrink: 0; }
+
+        /* ── Page Wrapper ── */
+        .page {
+            position: relative;
+            z-index: 1;
+            padding: 40px 20px 80px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* ── Hero Header ── */
+        .hero {
+            text-align: center;
+            padding: 64px 40px 56px;
+            background: linear-gradient(135deg, rgba(124,58,237,0.15) 0%, rgba(59,130,246,0.10) 100%);
+            border: 1px solid var(--border-purple);
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -80px; left: 50%;
+            transform: translateX(-50%);
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(124,58,237,0.25) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(124,58,237,0.15);
+            border: 1px solid var(--border-purple);
+            color: #c4b5fd;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero-badge .pulse {
+            width: 7px; height: 7px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        .hero-icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 0 24px rgba(124,58,237,0.8));
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(-2deg); }
+        }
+
+        .hero h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2rem, 4.5vw, 3.2rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 45%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 14px;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+        }
+
+        .hero-desc {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            max-width: 520px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ── Stats Row ── */
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            padding: 12px 28px;
+            border-right: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-item:last-child { border-right: none; }
+
+        .stat-number {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+            background: linear-gradient(135deg, #c4b5fd, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-top: 2px;
+        }
+
+        /* ── Search Bar ── */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0,0,0,0.35);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 18px;
+            margin-bottom: 32px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-bar:focus-within {
+            border-color: rgba(124,58,237,0.6);
+            box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+        }
+
+        .search-bar input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .search-bar input::placeholder { color: var(--text-muted); }
+
+        .search-bar svg { color: var(--text-muted); flex-shrink: 0; }
+
+        .search-count {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        /* ── Section ── */
+        .section {
+            margin-bottom: 40px;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .section:nth-child(1)  { animation-delay: 0.05s; }
+        .section:nth-child(2)  { animation-delay: 0.10s; }
+        .section:nth-child(3)  { animation-delay: 0.15s; }
+        .section:nth-child(4)  { animation-delay: 0.20s; }
+        .section:nth-child(5)  { animation-delay: 0.25s; }
+        .section:nth-child(6)  { animation-delay: 0.30s; }
+        .section:nth-child(7)  { animation-delay: 0.35s; }
+        .section:nth-child(8)  { animation-delay: 0.40s; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.01em;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(124,58,237,0.5), transparent);
+        }
+
+        /* ── Download Grid ── */
+        .download-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 18px;
+        }
+
+        /* ── Download Card ── */
+        .download-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px 24px 22px;
+            transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1),
+                        box-shadow 0.3s ease,
+                        border-color 0.3s ease,
+                        background 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+        }
+
+        .card-glow {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #7c3aed, #3b82f6, #ec4899);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card-shimmer {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 100% 100% at 50% 0%, rgba(124,58,237,0.12) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .download-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 24px 48px rgba(0,0,0,0.5),
+                        0 0 0 1px rgba(124,58,237,0.35),
+                        var(--shadow-purple);
+            border-color: rgba(124,58,237,0.45);
+            background: rgba(124,58,237,0.07);
+        }
+
+        .download-card:hover .card-glow { opacity: 1; }
+        .download-card:hover .card-shimmer { opacity: 1; }
+
+        /* Flash when hidden/shown during search */
+        .download-card.hidden {
+            display: none;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .card-icon-wrap {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            background: rgba(124,58,237,0.18);
+            border: 1px solid rgba(124,58,237,0.25);
+        }
+
+        .download-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+            flex: 1;
+            margin-top: 2px;
+        }
+
+        .download-card p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 16px;
+            line-height: 1.65;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 0.03em;
+        }
+
+        .badge-purple {
+            background: rgba(124,58,237,0.2);
+            border: 1px solid rgba(124,58,237,0.4);
+            color: #c4b5fd;
+        }
+
+        .badge-blue {
+            background: rgba(59,130,246,0.15);
+            border: 1px solid rgba(59,130,246,0.35);
+            color: #93c5fd;
+        }
+
+        .badge-green {
+            background: rgba(16,185,129,0.12);
+            border: 1px solid rgba(16,185,129,0.3);
+            color: #6ee7b7;
+        }
+
+        .badge-orange {
+            background: rgba(249,115,22,0.12);
+            border: 1px solid rgba(249,115,22,0.3);
+            color: #fdba74;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 18px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.84rem;
+            font-family: inherit;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+            transition: left 0.45s ease;
+        }
+
+        .btn:hover::after { left: 100%; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            color: white;
+            box-shadow: 0 4px 14px rgba(124,58,237,0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 8px 24px rgba(124,58,237,0.55);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.11);
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            background: rgba(124,58,237,0.12);
+            border: 1px solid rgba(124,58,237,0.25);
+            color: #c4b5fd;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(124,58,237,0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn:focus-visible { outline: 2px solid #7c3aed; outline-offset: 3px; }
+
+        /* ── Glass Panel ── */
+        .glass-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+
+        .glass-panel + .glass-panel { margin-top: 14px; }
+
+        .glass-panel h4 {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #c4b5fd;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ── File Items ── */
+        .file-item {
+            padding: 11px 12px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.875rem;
+            transition: color 0.2s, background 0.2s;
+            border-radius: 8px;
+        }
+
+        .file-item:hover {
+            color: var(--text-primary);
+            background: rgba(124,58,237,0.07);
+        }
+
+        .file-item:last-child { border-bottom: none; }
+
+        .file-item strong {
+            color: #a78bfa;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+        }
+
+        /* ── Instructions ── */
+        .instructions {
+            background: rgba(59,130,246,0.07);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+
+        .instructions + .instructions { margin-top: 14px; }
+
+        .instructions h4 {
+            color: #93c5fd;
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: var(--text-secondary);
+        }
+
+        .instructions li {
+            margin: 9px 0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .instructions code {
+            background: rgba(124,58,237,0.22);
+            border: 1px solid rgba(124,58,237,0.3);
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: #f0abfc;
+        }
+
+        /* ── Features List ── */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 10px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: background 0.2s, border-color 0.2s, transform 0.2s;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .feature-item:hover {
+            background: rgba(124,58,237,0.1);
+            border-color: rgba(124,58,237,0.25);
+            color: var(--text-primary);
+            transform: translateX(4px);
+        }
+
+        .feature-icon {
+            width: 30px; height: 30px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #7c3aed, #3b82f6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        /* ── Links Panel ── */
+        .links-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+        }
+
+        .links-panel > p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-bottom: 16px;
+        }
+
+        .link-highlight {
+            background: rgba(59,130,246,0.06);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+        }
+
+        .link-highlight > p {
+            color: #93c5fd;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+
+        .link-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .link-input {
+            flex: 1;
+            min-width: 220px;
+            padding: 10px 14px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            outline: none;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .link-input:focus {
+            border-color: rgba(124,58,237,0.6);
+            color: var(--text-primary);
+        }
+
+        .links-tip {
+            margin-top: 14px;
+            font-style: italic;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* ── Keyboard Shortcuts ── */
+        .shortcut-item {
+            padding: 11px 12px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .shortcut-item:hover { background: rgba(124,58,237,0.07); }
+        .shortcut-item:last-child { border-bottom: none; }
+
+        .shortcut-item code {
+            background: rgba(124,58,237,0.18);
+            border: 1px solid rgba(124,58,237,0.35);
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            color: #c4b5fd;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* ── No Results ── */
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        .no-results.visible { display: block; }
+
+        .no-results svg {
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+
+        /* ── Toast ── */
+        .toast-container {
+            position: fixed;
+            bottom: 28px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            background: rgba(16,22,35,0.95);
+            border: 1px solid rgba(124,58,237,0.4);
+            border-radius: 12px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-weight: 500;
+            animation: toastIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+            max-width: 320px;
+        }
+
+        .toast.hide {
+            animation: toastOut 0.25s ease forwards;
+        }
+
+        .toast-icon { font-size: 1.1rem; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(24px) scale(0.9); }
+            to   { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateX(0); }
+            to   { opacity: 0; transform: translateX(24px); }
+        }
+
+        /* ── Scroll to Top ── */
+        #scroll-top {
+            position: fixed;
+            bottom: 28px;
+            left: 24px;
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+            transition: opacity 0.3s, transform 0.3s;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 500;
+        }
+
+        #scroll-top.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        #scroll-top:hover { transform: translateY(-3px); }
+
+        /* ── Footer ── */
+        .footer {
+            margin-top: 48px;
+            text-align: center;
+            padding: 32px 20px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: var(--radius);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 2;
+        }
+
+        .footer strong { color: var(--text-secondary); }
+
+        .footer-tags {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: #334155;
+            letter-spacing: 0.06em;
+        }
+
+        .footer-divider {
+            width: 48px;
+            height: 2px;
+            background: linear-gradient(90deg, #7c3aed, #3b82f6);
+            margin: 14px auto;
+            border-radius: 2px;
+        }
+
+        /* ── No-JS Warning ── */
+        .no-js-warning {
+            background: rgba(251,191,36,0.08);
+            border: 1px solid rgba(251,191,36,0.3);
+            color: #fbbf24;
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            body { padding-top: 0; }
+            .hero { padding: 48px 24px 40px; }
+            .download-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+            .nav-links { display: none; }
+            .nav-search input { width: 130px; }
+            .stat-item { padding: 10px 16px; }
+        }
+
+        @media (max-width: 500px) {
+            .hero h1 { font-size: 1.8rem; }
+            .download-grid { grid-template-columns: 1fr; }
+            .stats-row { gap: 0; }
+            .stat-item { flex: 1 1 50%; }
+            .link-row { flex-direction: column; align-items: stretch; }
+            .link-input { min-width: unset; }
+            .nav-search { display: none; }
+            .page { padding: 28px 14px 60px; }
+        }
+
+        /* ── Reduced Motion ── */
+        @media (prefers-reduced-motion: reduce) {
+            *, .hero-icon, #aurora-canvas {
+                animation: none !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ── Print ── */
+        @media print {
+            body { background: white; color: #333; }
+            .btn, .navbar, #scroll-top, .toast-container, #aurora-canvas {
+                display: none !important;
+            }
+        }
+
+        /* ══════════════════════════════════════════
+           AUTH MODAL SYSTEM
+        ══════════════════════════════════════════ */
+
+        /* ── Nav Auth Buttons ── */
+        .nav-auth {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            border-radius: 8px;
+        }
+
+        .nav-user {
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-user.visible { display: flex; }
+
+        .nav-avatar {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, #7c3aed, #3b82f6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            border: 2px solid rgba(124,58,237,0.5);
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .nav-avatar:hover {
+            border-color: #7c3aed;
+            transform: scale(1.08);
+        }
+
+        .nav-username {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #c4b5fd;
+        }
+
+        /* ── Modal Overlay ── */
+        #auth-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        #auth-modal.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .auth-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(4, 3, 10, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* ── Auth Card ── */
+        .auth-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            background: linear-gradient(145deg, rgba(20,14,40,0.97) 0%, rgba(12,8,28,0.98) 100%);
+            border: 1px solid rgba(124,58,237,0.35);
+            border-radius: 24px;
+            padding: 36px 36px 32px;
+            box-shadow: 0 32px 80px rgba(0,0,0,0.7),
+                        0 0 0 1px rgba(124,58,237,0.15),
+                        0 0 60px rgba(124,58,237,0.08);
+            transform: translateY(24px) scale(0.96);
+            transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+            overflow: hidden;
+        }
+
+        #auth-modal.open .auth-card {
+            transform: translateY(0) scale(1);
+        }
+
+        /* top glow bar */
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #7c3aed, #3b82f6, #ec4899, #7c3aed);
+            background-size: 200% 100%;
+            animation: gradientShift 3s linear infinite;
+        }
+
+        @keyframes gradientShift {
+            0%   { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* radial glow in background */
+        .auth-card::after {
+            content: '';
+            position: absolute;
+            top: -60px; left: 50%;
+            transform: translateX(-50%);
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        /* ── Auth Header ── */
+        .auth-header {
+            text-align: center;
+            margin-bottom: 28px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-icon {
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(59,130,246,0.2));
+            border: 1px solid rgba(124,58,237,0.4);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 16px;
+            box-shadow: 0 0 24px rgba(124,58,237,0.2);
+        }
+
+        .auth-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 50%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+        }
+
+        .auth-subtitle {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* ── Auth Tabs ── */
+        .auth-tabs {
+            display: flex;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 28px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 9px;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            font-family: inherit;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            border-radius: 9px;
+            cursor: pointer;
+            transition: color 0.2s, background 0.2s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: white;
+            box-shadow: 0 4px 14px rgba(124,58,237,0.4);
+        }
+
+        /* ── Auth Forms ── */
+        .auth-form {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+            animation: fadeSlideIn 0.3s ease both;
+        }
+
+        .auth-form.active { display: flex; }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Form Groups ── */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .form-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-input-icon {
+            position: absolute;
+            left: 14px;
+            color: var(--text-muted);
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .form-input::placeholder { color: var(--text-muted); }
+
+        .form-input:focus {
+            border-color: rgba(124,58,237,0.7);
+            box-shadow: 0 0 0 3px rgba(124,58,237,0.12);
+            background: rgba(124,58,237,0.05);
+        }
+
+        .form-input:focus + .form-input-icon,
+        .form-input-wrap:focus-within .form-input-icon {
+            color: #a78bfa;
+        }
+
+        .form-input.error {
+            border-color: rgba(239,68,68,0.7);
+            box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+        }
+
+        .form-input.success {
+            border-color: rgba(16,185,129,0.7);
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.08);
+        }
+
+        /* toggle password button */
+        .toggle-pw {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            border-radius: 6px;
+            transition: color 0.2s;
+        }
+
+        .toggle-pw:hover { color: #c4b5fd; }
+
+        /* ── Error Message ── */
+        .form-error {
+            font-size: 0.76rem;
+            color: #f87171;
+            display: none;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .form-error.visible { display: flex; }
+
+        /* ── Password Strength ── */
+        .pw-strength {
+            margin-top: 2px;
+        }
+
+        .pw-strength-bar {
+            height: 4px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .pw-strength-fill {
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        .pw-strength-label {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        /* ── Checkbox ── */
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .form-check input[type="checkbox"] {
+            width: 16px; height: 16px;
+            accent-color: #7c3aed;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .form-check span {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            user-select: none;
+        }
+
+        /* ── Forgot Link ── */
+        .forgot-link {
+            font-size: 0.8rem;
+            color: #a78bfa;
+            text-decoration: none;
+            transition: color 0.2s;
+            margin-left: auto;
+        }
+
+        .forgot-link:hover { color: #c4b5fd; text-decoration: underline; }
+
+        /* ── Auth Submit Button ── */
+        .btn-auth {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 6px 20px rgba(124,58,237,0.4);
+            letter-spacing: 0.01em;
+            margin-top: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-auth::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-auth:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(124,58,237,0.55);
+        }
+
+        .btn-auth:hover::after { left: 100%; }
+
+        .btn-auth:active { transform: translateY(0); }
+
+        .btn-auth:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ── Divider ── */
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ── Social Login ── */
+        .social-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-social {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+        }
+
+        .btn-social:hover {
+            background: rgba(255,255,255,0.09);
+            border-color: rgba(255,255,255,0.2);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        /* ── Auth Close ── */
+        .auth-close {
+            position: absolute;
+            top: 16px; right: 16px;
+            width: 32px; height: 32px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, color 0.2s;
+            z-index: 2;
+            line-height: 1;
+        }
+
+        .auth-close:hover {
+            background: rgba(239,68,68,0.15);
+            border-color: rgba(239,68,68,0.35);
+            color: #f87171;
+        }
+
+        /* ── Terms note ── */
+        .auth-terms {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .auth-terms a {
+            color: #a78bfa;
+            text-decoration: none;
+        }
+
+        .auth-terms a:hover { text-decoration: underline; }
+
+        /* ── Loading spinner ── */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+        }
+
+        /* ── Responsive Auth ── */
+        @media (max-width: 500px) {
+            .auth-card { padding: 28px 22px 24px; border-radius: 20px; }
+            .auth-title { font-size: 1.3rem; }
+            .social-btns { grid-template-columns: 1fr; }
+            .nav-auth .btn-ghost { display: none; }
+        }
+
+        /* ══════════════════════════════════════════
+           LOGIN GATE SCREEN
+        ══════════════════════════════════════════ */
+        #login-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 9000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            background: rgba(6, 4, 14, 0.92);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+            overflow-y: auto;
+            padding: 60px 20px 60px;
+            /* center vertically when content fits, scroll when it doesn't */
+            min-height: 100%;
+        }
+
+        /* Centering trick: push children to center when there's room */
+        #login-gate::before {
+            content: '';
+            flex: 1;
+            max-height: 60px;
+        }
+        #login-gate::after {
+            content: '';
+            flex: 1;
+            max-height: 60px;
+        }
+
+        #login-gate.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .gate-logo {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #7c3aed, #3b82f6);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.6rem;
+            margin-bottom: 16px;
+            box-shadow: 0 0 60px rgba(124, 58, 237, 0.5), 0 0 120px rgba(59, 130, 246, 0.2);
+            animation: float 3.5s ease-in-out infinite;
+            border: 2px solid rgba(196, 181, 253, 0.3);
+        }
+
+        .gate-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 45%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+            letter-spacing: -0.03em;
+            text-align: center;
+        }
+
+        .gate-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            margin-bottom: 28px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        /* ── Gate Card ── */
+        .gate-card {
+            width: 100%;
+            max-width: 480px;
+            background: linear-gradient(145deg, rgba(20, 14, 40, 0.96) 0%, rgba(12, 8, 28, 0.98) 100%);
+            border: 1px solid rgba(124, 58, 237, 0.35);
+            border-radius: 24px;
+            padding: 32px 32px 32px;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.7),
+                        0 0 0 1px rgba(124, 58, 237, 0.15),
+                        0 0 60px rgba(124, 58, 237, 0.08);
+            position: relative;
+            overflow: visible;
+            /* ensure the card's top gradient line still shows */
+            isolation: isolate;
+        }
+
+        .gate-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            border-radius: 24px 24px 0 0;
+            background: linear-gradient(90deg, #7c3aed, #3b82f6, #ec4899, #7c3aed);
+            background-size: 200% 100%;
+            animation: gradientShift 3s linear infinite;
+            z-index: 2;
+        }
+
+        .gate-card::after {
+            content: '';
+            position: absolute;
+            top: -60px; left: 50%;
+            transform: translateX(-50%);
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.12) 0%, transparent 65%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* ── Gate Tabs ── */
+        .gate-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 5px;
+            margin-bottom: 28px;
+            position: relative;
+            z-index: 1;
+            gap: 4px;
+        }
+
+        .gate-tab {
+            flex: 1;
+            padding: 11px 10px;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            font-family: inherit;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: color 0.25s, background 0.25s, box-shadow 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            letter-spacing: 0.01em;
+        }
+
+        .gate-tab.active {
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: white;
+            box-shadow: 0 4px 18px rgba(124, 58, 237, 0.5);
+        }
+
+        .gate-tab:not(.active):hover {
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* ── Gate Forms ── */
+        .gate-form {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            position: relative;
+            z-index: 1;
+            animation: fadeSlideIn 0.3s ease both;
+        }
+
+        .gate-form.active { display: flex; }
+
+        /* ── Register perks banner ── */
+        .reg-perks {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 12px 14px;
+            background: rgba(124,58,237,0.07);
+            border: 1px solid rgba(124,58,237,0.18);
+            border-radius: 12px;
+            margin-bottom: 4px;
+        }
+
+        .reg-perk {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.74rem;
+            color: #c4b5fd;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .reg-perk-dot {
+            width: 5px; height: 5px;
+            background: #10b981;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ── Field group improvements ── */
+        .gate-form .form-group { display: flex; flex-direction: column; gap: 5px; }
+
+        .gate-form .form-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .gate-form .form-label-required {
+            color: #f472b6;
+            font-size: 0.7rem;
+        }
+
+        .gate-form .form-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .gate-form .form-input-icon {
+            position: absolute;
+            left: 14px;
+            color: var(--text-muted);
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .gate-form .form-input {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1.5px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .gate-form .form-input::placeholder { color: var(--text-muted); }
+
+        .gate-form .form-input:focus {
+            border-color: rgba(124, 58, 237, 0.7);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .gate-form .form-input:focus ~ .form-input-icon,
+        .gate-form .form-input-wrap:focus-within .form-input-icon {
+            color: #a78bfa;
+        }
+
+        .gate-form .form-input.error {
+            border-color: rgba(239, 68, 68, 0.7);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        .gate-form .form-error {
+            font-size: 0.76rem;
+            color: #f87171;
+            display: none;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .gate-form .form-error.visible { display: flex; }
+
+        .gate-form .toggle-pw {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            border-radius: 6px;
+            transition: color 0.2s;
+        }
+
+        .gate-form .toggle-pw:hover { color: #c4b5fd; }
+
+        /* ── Two-column layout for register fields ── */
+        .gate-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .gate-form-row { grid-template-columns: 1fr; }
+        }
+
+        /* ── Terms checkbox row ── */
+        .reg-terms {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            margin-top: 2px;
+        }
+
+        .reg-terms input[type="checkbox"] {
+            width: 16px; height: 16px;
+            accent-color: #7c3aed;
+            cursor: pointer;
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+
+        .reg-terms span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .reg-terms a {
+            color: #a78bfa;
+            text-decoration: none;
+        }
+
+        .reg-terms a:hover { text-decoration: underline; }
+
+        /* ── Gate Submit Button ── */
+        .btn-gate-submit {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+            margin-top: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-gate-submit::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-gate-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.55);
+        }
+
+        .btn-gate-submit:hover::after { left: 100%; }
+        .btn-gate-submit:active { transform: translateY(0); }
+        .btn-gate-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        /* ── Gate Password Strength ── */
+        .gate-pw-strength { margin-top: 2px; }
+
+        .gate-pw-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .gate-pw-fill {
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        .gate-pw-label {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .gate-footer {
+            position: absolute;
+            bottom: 32px;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            text-align: center;
+        }
+
+        /* Hide main content until logged in */
+        body.locked .navbar,
+        body.locked .page {
+            display: none;
+        }
+
+        @media (max-width: 500px) {
+            .gate-card { padding: 24px 18px 24px; border-radius: 20px; }
+            .gate-title { font-size: 1.5rem; }
+            .gate-form-row { grid-template-columns: 1fr; }
+        }
+
+        /* Ensure the gate form rows are always stacked on very small heights too */
+        @media (max-height: 700px) {
+            #login-gate { padding: 20px 16px; }
+            .gate-logo { width: 64px; height: 64px; font-size: 1.8rem; margin-bottom: 10px; }
+            .gate-title { font-size: 1.4rem; margin-bottom: 4px; }
+            .gate-subtitle { font-size: 0.82rem; margin-bottom: 18px; }
+        }
+    </style>
+</head>
+<body class="locked">
+
+    <!-- ── Media Background ── -->
+    <video autoplay loop muted playsinline id="bg-video">
+        <source src="Alice-Citrus-HN Studio(Hùng-Nguyễn).mp4" type="video/mp4">
+    </video>
+    <audio autoplay loop id="bg-audio">
+        <source src="KAMIN (Sped Up & Reverb).mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- ── Login Gate ── -->
+    <div id="login-gate">
+        <div class="gate-logo">📚</div>
+        <h1 class="gate-title">ASCII Library</h1>
+        <p class="gate-subtitle">Sign in or create a free account to access the Download Center</p>
+
+        <div class="gate-card">
+            <!-- Tabs -->
+            <div class="gate-tabs">
+                <button class="gate-tab active" id="gate-tab-login" onclick="switchGateTab('login')">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    Sign In
+                </button>
+                <button class="gate-tab" id="gate-tab-register" onclick="switchGateTab('register')">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                    Create Account
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form class="gate-form active" id="gate-form-login" onsubmit="handleGateLogin(event)">
+                <div class="form-group">
+                    <label class="form-label" for="gate-login-email">Email</label>
+                    <div class="form-input-wrap">
+                        <input class="form-input" type="email" id="gate-login-email" placeholder="you@example.com" autocomplete="email">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    </div>
+                    <div class="form-error" id="gate-login-email-err">⚠ Please enter a valid email</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="gate-login-pw">Password</label>
+                    <div class="form-input-wrap">
+                        <input class="form-input" type="password" id="gate-login-pw" placeholder="••••••••" autocomplete="current-password">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <button type="button" class="toggle-pw" onclick="toggleGatePw('gate-login-pw', this)" aria-label="Show password">👁</button>
+                    </div>
+                    <div class="form-error" id="gate-login-pw-err">⚠ Minimum 6 characters</div>
+                </div>
+                <button type="submit" class="btn-gate-submit" id="gate-login-submit">Sign In</button>
+            </form>
+
+            <!-- Register Form -->
+            <form class="gate-form" id="gate-form-register" onsubmit="handleGateRegister(event)">
+
+                <!-- Perks banner -->
+                <div class="reg-perks">
+                    <div class="reg-perk"><div class="reg-perk-dot"></div> Free forever</div>
+                    <div class="reg-perk"><div class="reg-perk-dot"></div> All downloads unlocked</div>
+                    <div class="reg-perk"><div class="reg-perk-dot"></div> No spam, ever</div>
+                </div>
+
+                <!-- Username + Email side by side -->
+                <div class="gate-form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="gate-reg-username">
+                            Username <span class="form-label-required">*</span>
+                        </label>
+                        <div class="form-input-wrap">
+                            <input class="form-input" type="text" id="gate-reg-username" placeholder="coolreader" autocomplete="username">
+                            <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        <div class="form-error" id="gate-reg-username-err">⚠ At least 3 characters</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="gate-reg-email">
+                            Email <span class="form-label-required">*</span>
+                        </label>
+                        <div class="form-input-wrap">
+                            <input class="form-input" type="email" id="gate-reg-email" placeholder="you@email.com" autocomplete="email">
+                            <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        </div>
+                        <div class="form-error" id="gate-reg-email-err">⚠ Valid email required</div>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label class="form-label" for="gate-reg-pw">
+                        Password <span class="form-label-required">*</span>
+                    </label>
+                    <div class="form-input-wrap">
+                        <input class="form-input" type="password" id="gate-reg-pw" placeholder="Min. 6 characters" autocomplete="new-password" oninput="updateGateStrength(this.value)">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <button type="button" class="toggle-pw" onclick="toggleGatePw('gate-reg-pw', this)" aria-label="Show password">👁</button>
+                    </div>
+                    <div class="form-error" id="gate-reg-pw-err">⚠ Minimum 6 characters</div>
+                    <div class="gate-pw-strength">
+                        <div class="gate-pw-bar"><div class="gate-pw-fill" id="gate-pw-fill"></div></div>
+                        <div class="gate-pw-label" id="gate-pw-label">Enter a password</div>
+                    </div>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                    <label class="form-label" for="gate-reg-confirm">
+                        Confirm Password <span class="form-label-required">*</span>
+                    </label>
+                    <div class="form-input-wrap">
+                        <input class="form-input" type="password" id="gate-reg-confirm" placeholder="Re-enter password" autocomplete="new-password">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div class="form-error" id="gate-reg-confirm-err">⚠ Passwords do not match</div>
+                </div>
+
+                <!-- Terms -->
+                <label class="reg-terms">
+                    <input type="checkbox" id="gate-reg-terms">
+                    <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. This account is for accessing the ASCII Library Download Center.</span>
+                </label>
+
+                <button type="submit" class="btn-gate-submit" id="gate-register-submit">
+                    ✨ Create Free Account
+                </button>
+            </form>
+        </div>
+
+        <div class="gate-footer">Built by Khanh 2007 · v2.0</div>
+    </div>
+
+    <!-- ── Aurora Background Canvas ── -->
+    <canvas id="aurora-canvas"></canvas>
+
+    <!-- ── Navbar ── -->
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
+        <a href="#" class="nav-logo" aria-label="Home">
+            <div class="logo-dot">📚</div>
+            <span>ASCII Lib</span>
+        </a>
+        <ul class="nav-links" role="list">
+            <li><a href="#main-tools">Tools</a></li>
+            <li><a href="#database">Database</a></li>
+            <li><a href="#quick-start">Quick Start</a></li>
+            <li><a href="#key-features">Features</a></li>
+            <li><a href="#direct-links">Links</a></li>
+        </ul>
+        <div class="nav-search" role="search" aria-label="Search downloads">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input id="nav-search-input" type="search" placeholder="Search…" aria-label="Search files and tools">
+        </div>
+        <!-- ── Nav Audio ── -->
+        <div class="nav-auth" style="margin-right: 8px;">
+            <button class="btn btn-ghost btn-sm" id="nav-audio-btn" onclick="toggleAudio()" title="Play Background Music">🔇 Music</button>
+        </div>
+        <!-- ── Nav Auth ── -->
+        <div class="nav-auth" id="nav-auth-buttons">
+            <button class="btn btn-ghost btn-sm" id="nav-login-btn" onclick="openAuth('login')" aria-haspopup="dialog">Sign In</button>
+            <button class="btn btn-primary btn-sm" id="nav-register-btn" onclick="openAuth('register')" aria-haspopup="dialog">Sign Up</button>
+        </div>
+        <div class="nav-user" id="nav-user-area" aria-live="polite">
+            <div class="nav-avatar" id="nav-avatar" title="Account" onclick="handleLogout()" tabindex="0" role="button" aria-label="Logout">K</div>
+            <span class="nav-username" id="nav-username">Khanh</span>
+            <button class="btn btn-sm" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#f87171;" onclick="handleLogout()" title="Sign out">Sign Out</button>
+        </div>
+    </nav>
+
+    <!-- ── Page ── -->
+    <div class="page">
+        <div class="container">
+
+            <noscript>
+                <div class="no-js-warning">
+                    <strong>Note:</strong> JavaScript is disabled. All downloads still work, but search and copy features require JS.
+                </div>
+            </noscript>
+
+            <!-- ── Hero ── -->
+            <header class="hero" id="top">
+                <div class="hero-badge">
+                    <div class="pulse" aria-hidden="true"></div>
+                    Active · Version 2.0 · Cross-Platform
+                </div>
+                <style>
+                .custom-animated-image-wrapper {
+                    margin: 0 auto 24px;
+                    width: 160px;
+                    height: 160px;
+                    perspective: 1000px;
+                    animation: customFloat 4s ease-in-out infinite;
+                }
+                .custom-animated-image {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    border-radius: 28px;
+                    box-shadow: 0 15px 35px rgba(124,58,237, 0.6), 0 0 20px rgba(236,72,153, 0.4);
+                    border: 3px solid rgba(196,181,253, 0.5);
+                    animation: customSpin 12s linear infinite;
+                }
+                @keyframes customFloat {
+                    0%, 100% { transform: translateY(0); filter: drop-shadow(0 10px 20px rgba(124,58,237,0.4)); }
+                    50% { transform: translateY(-15px); filter: drop-shadow(0 25px 30px rgba(236,72,153,0.5)); }
+                }
+                @keyframes customSpin {
+                    0% { transform: rotateY(0deg) rotateZ(3deg); }
+                    50% { transform: rotateY(180deg) rotateZ(-3deg); }
+                    100% { transform: rotateY(360deg) rotateZ(3deg); }
+                }
+                </style>
+                <div class="custom-animated-image-wrapper">
+                    <img src="images.jpg" class="custom-animated-image" alt="Animated Feature Image">
+                </div>
+                <h1>ASCII Library Management Tool</h1>
+                <p class="hero-desc">Comprehensive Book Borrowing Management System built with Python — works on Windows, Linux, macOS, and Android.</p>
+                <div class="stats-row" role="list" aria-label="Project statistics">
+                    <div class="stat-item" role="listitem">
+                        <div class="stat-number" id="stat-tools">15</div>
+                        <div class="stat-label">Files</div>
+                    </div>
+                    <div class="stat-item" role="listitem">
+                        <div class="stat-number">4</div>
+                        <div class="stat-label">Platforms</div>
+                    </div>
+                    <div class="stat-item" role="listitem">
+                        <div class="stat-number">v2.0</div>
+                        <div class="stat-label">Version</div>
+                    </div>
+                    <div class="stat-item" role="listitem">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Open Source</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ── Search Bar ── -->
+            <div class="search-bar" role="search" aria-label="Filter download cards">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                </svg>
+                <input id="card-search" type="search" placeholder="Filter by name, language, or platform…" aria-label="Filter downloads">
+                <span class="search-count" id="search-count" aria-live="polite"></span>
+            </div>
+
+            <!-- ── No Results ── -->
+            <div class="no-results" id="no-results" role="status" aria-live="polite">
+                <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                </svg>
+                <p style="font-size:1rem; font-weight:600; color:var(--text-secondary); margin-bottom:4px;">No matches found</p>
+                <p style="font-size:0.85rem;">Try a different keyword</p>
+            </div>
+
+            <!-- ── Main Tools ── -->
+            <div class="section" id="main-tools">
+                <h2 class="section-title">🛠️ Main Tools</h2>
+                <div class="download-grid">
+
+                    <div class="download-card" data-search="ascii library tool python sqlite cross-platform">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🗃️</div>
+                            <h3>ASCII Library Tool</h3>
+                        </div>
+                        <p>Full-featured library management with SQLite/Access database support and cross-platform compatibility.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                            <span class="badge badge-blue">SQLite</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="ascii_library_tool.py" download="ascii_library_tool.py" class="btn btn-primary" id="btn-ascii-lib">📥 Download</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="auto library tool python access pyodbc automated">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">⚙️</div>
+                            <h3>Auto Library Tool</h3>
+                        </div>
+                        <p>Automated library management with pyodbc integration for seamless Access database workflows.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                            <span class="badge badge-orange">Access</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="auto_library_tool.py" download="auto_library_tool.py" class="btn btn-primary">📥 Download</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="library management tool python classic interface books students">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">📖</div>
+                            <h3>Library Management Tool</h3>
+                        </div>
+                        <p>Classic library management interface with comprehensive features for book and student records.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="library_management_tool.py" download="library_management_tool.py" class="btn btn-primary">📥 Download</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="fire detection system python opencv webcam computer vision ascii">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🔥</div>
+                            <h3>Fire Detection System</h3>
+                        </div>
+                        <p>Advanced computer vision system for detecting fire using a webcam feed, featuring ASCII visual output.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                            <span class="badge badge-blue">OpenCV</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="develop.py" download="develop.py" class="btn btn-primary">📥 Download</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="virtual assistant vietnamese voice recognition tts python kocuziab AI web search windows apps">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🤖</div>
+                            <h3>Hệ thống trợ lý ảo</h3>
+                        </div>
+                        <p>Vietnamese voice assistant (kocuziab AI) supporting web searches, telling time, and opening Windows apps.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                            <span class="badge badge-green">Voice Recognition</span>
+                            <span class="badge badge-blue">TTS</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="tro_ly_ao_tong_hop.py" download="tro_ly_ao_tong_hop.py" class="btn btn-primary">📥 Tải xuống</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="voice control computer command automation python vietnamese windows speed up">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🎙️</div>
+                            <h3>Công cụ điều khiển bằng giọng nói</h3>
+                        </div>
+                        <p>Advanced system to control your computer using Vietnamese voice commands. Automate Windows tasks and speed up workflows.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                            <span class="badge badge-orange">Automation</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="điều khiển máy tính bằng giọng nói.py" download="điều khiển máy tính bằng giọng nói.py" class="btn btn-primary">📥 Tải xuống</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="flame recognition fire detection alert system python opencv gtts hud camera">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🚨</div>
+                            <h3>Hệ thống phát hiện cháy Pro</h3>
+                        </div>
+                        <p>Complete fire recognition system with camera module integration, real-time HUD, and Vietnamese voice alert notifications.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                            <span class="badge badge-blue">OpenCV</span>
+                            <span class="badge badge-green">GTTS</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="fire_detection_tool.py" download="fire_detection_tool.py" class="btn btn-primary">📥 Tải xuống</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="wifi radar scanner network pygame gui visualization animated real-time network scanner">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">📡</div>
+                            <h3>Wi-Fi Radar Scanner</h3>
+                        </div>
+                        <p>Interactive animated radar interface built with Pygame that scans and visualizes local Wi-Fi networks and signal strengths in real-time.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                            <span class="badge badge-blue">Pygame</span>
+                            <span class="badge badge-green">Networking</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="tạo rada.py" download="tạo rada.py" class="btn btn-primary">📥 Tải xuống</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ── Database ── -->
+            <div class="section" id="database">
+                <h2 class="section-title">💾 Database</h2>
+                <div class="download-grid">
+                    <div class="download-card" data-search="database access accdb students books borrowing records microsoft">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🗄️</div>
+                            <h3>Database1.accdb</h3>
+                        </div>
+                        <p>Microsoft Access database with pre-configured tables for students, books, and borrowing records.</p>
+                        <div class="badges">
+                            <span class="badge badge-orange">Access</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="Database1.accdb" download="Database1.accdb" class="btn btn-primary">📥 Download</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Launcher Scripts ── -->
+            <div class="section" id="launchers">
+                <h2 class="section-title">🚀 Launcher Scripts</h2>
+                <div class="download-grid">
+
+                    <div class="download-card" data-search="termux launcher python android environment setup">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🐍</div>
+                            <h3>Termux Launcher (Python)</h3>
+                        </div>
+                        <p>Launch tools on Termux/Android with proper environment setup and dependency configuration.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                            <span class="badge badge-green">Android</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="run_termux.py" download="run_termux.py" class="btn btn-primary">📥 Download</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="termux launcher shell bash android script">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🐚</div>
+                            <h3>Termux Launcher (Shell)</h3>
+                        </div>
+                        <p>Bash script for direct Termux execution with minimal dependencies.</p>
+                        <div class="badges">
+                            <span class="badge badge-blue">Bash</span>
+                            <span class="badge badge-green">Android</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="run_termux.sh" download="run_termux.sh" class="btn btn-primary">📥 Download</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="windows batch launcher batch cmd windows helper script">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🪟</div>
+                            <h3>Windows Batch Launcher</h3>
+                        </div>
+                        <p>Helper script for running Termux commands directly from a Windows environment.</p>
+                        <div class="badges">
+                            <span class="badge badge-orange">Batch</span>
+                            <span class="badge badge-blue">Windows</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="run_termux.bat" download="run_termux.bat" class="btn btn-primary">📥 Download</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ── Testing & Utilities ── -->
+            <div class="section" id="testing">
+                <h2 class="section-title">🧪 Testing &amp; Utilities</h2>
+                <div class="download-grid">
+
+                    <div class="download-card" data-search="test suite python file creation database operations verification borrower">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">✅</div>
+                            <h3>Test Suite</h3>
+                        </div>
+                        <p>Comprehensive tests for file creation, database operations, and system verification.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="test_borrower_files.py" download="test_borrower_files.py" class="btn btn-primary">📥 Download</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="database inspector access schema structure python utility">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🔍</div>
+                            <h3>Database Inspector</h3>
+                        </div>
+                        <p>Utility to inspect Access database schema, tables, and column structure.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="inspect_access_schema.py" download="inspect_access_schema.py" class="btn btn-primary">📥 Download</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="db helper utility database debugging python operations inspect">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">🛠️</div>
+                            <h3>DB Helper</h3>
+                        </div>
+                        <p>Helper utility for database operations, debugging, and diagnostic output.</p>
+                        <div class="badges">
+                            <span class="badge badge-purple">Python</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="inspect_db_helper.py" download="inspect_db_helper.py" class="btn btn-primary">📥 Tải xuống</a>
+                        </div>
+                    </div>
+
+                    <div class="download-card" data-search="quickstart guide markdown documentation ascll setup">
+                        <div class="card-glow"></div>
+                        <div class="card-shimmer"></div>
+                        <div class="card-header">
+                            <div class="card-icon-wrap">📄</div>
+                            <h3>Hướng dẫn khởi động nhanh</h3>
+                        </div>
+                        <p>Tài liệu hướng dẫn (Markdown) để thiết lập và sử dụng bộ công cụ ASCII Library.</p>
+                        <div class="badges">
+                            <span class="badge badge-blue">Markdown</span>
+                            <span class="badge badge-purple">Docs</span>
+                        </div>
+                        <div class="card-actions">
+                            <a href="ASCLL_QuickStart.md" download="ASCLL_QuickStart.md" class="btn btn-primary">📥 Tải xuống</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ── Quick Start ── -->
+            <div class="section" id="quick-start">
+                <h2 class="section-title">📖 Quick Start</h2>
+                <div class="instructions">
+                    <h4>🖥️ Windows / Linux Desktop</h4>
+                    <ol>
+                        <li>Download <strong>ascii_library_tool.py</strong></li>
+                        <li>Download <strong>Database1.accdb</strong> (optional — for Microsoft Access)</li>
+                        <li>Run: <code>python ascii_library_tool.py</code></li>
+                    </ol>
+                </div>
+                <div class="instructions">
+                    <h4>🤖 Trợ lý AI & Nhận diện cháy</h4>
+                    <ol>
+                        <li>Tải xuống <strong>tro_ly_ao_tong_hop.py</strong> hoặc <strong>fire_detection_tool.py</strong></li>
+                        <li>Cài đặt thư viện cần thiết: <code>pip install opencv-python gtts pygame speechrecognition sounddevice soundfile</code></li>
+                        <li>Chạy công cụ bằng Python để bắt đầu trải nghiệm.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- ── File Structure ── -->
+            <div class="section" id="file-structure">
+                <h2 class="section-title">📁 Complete File Structure</h2>
+                <div class="glass-panel">
+                    <h4>📂 Available Downloads</h4>
+                    <div class="file-item"><strong>ascii_library_tool.py</strong> — Công cụ quản lý thư viện chính</div>
+                    <div class="file-item"><strong>tro_ly_ao_tong_hop.py</strong> — Hệ thống trợ lý ảo (Kocuziab AI)</div>
+                    <div class="file-item"><strong>fire_detection_tool.py</strong> — Hệ thống nhận diện cháy Pro</div>
+                    <div class="file-item"><strong>điều khiển máy tính bằng giọng nói.py</strong> — Công cụ điều khiển giọng nói</div>
+                    <div class="file-item"><strong>ASCLL_QuickStart.md</strong> — Hướng dẫn sử dụng nhanh</div>
+                    <div class="file-item"><strong>Database1.accdb</strong> — Cơ sở dữ liệu Access</div>
+                    <div class="file-item"><strong>run_termux.py</strong> — Trình khởi chạy Python cho Android</div>
+                    <div class="file-item"><strong>run_termux.sh</strong> — Trình khởi chạy Bash cho Termux</div>
+                    <div class="file-item"><strong>run_termux.bat</strong> — Trình khởi chạy Batch cho Windows</div>
+                    <div class="file-item"><strong>test_borrower_files.py</strong> — Bộ thử nghiệm hệ thống</div>
+                    <div class="file-item"><strong>inspect_access_schema.py</strong> — Kiểm tra cấu trúc DB</div>
+                    <div class="file-item"><strong>inspect_db_helper.py</strong> — Công cụ hỗ trợ DB</div>
+                </div>
+            </div>
+
+            <!-- ── Key Features ── -->
+            <div class="section" id="key-features">
+                <h2 class="section-title">✨ Key Features</h2>
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">👨‍🎓</div>
+                        Student management (add, search, view)
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📚</div>
+                        Book inventory management
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🔄</div>
+                        Book borrowing / returning system
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💾</div>
+                        Automatic file generation on disk
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🗄️</div>
+                        Cross-platform database (SQLite / Access)
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🌐</div>
+                        Works on Windows, Linux, macOS, Android
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🇻🇳</div>
+                        Vietnamese language support
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📊</div>
+                        Box-formatted table displays
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Direct Links ── -->
+            <div class="section" id="direct-links">
+                <h2 class="section-title">🔗 Direct Access Links</h2>
+                <div class="links-panel">
+                    <div class="link-highlight">
+                        <p>📡 Local Web Access</p>
+                        <div class="link-row">
+                            <input type="text" id="link-web-access" value="http://127.0.0.1:5500/index.html" readonly class="link-input" aria-label="Local web access URL">
+                            <button onclick="copyToClipboard('link-web-access')" class="btn btn-ghost" title="Copy web link" id="copy-web-access">📋 Copy</button>
+                            <a href="http://127.0.0.1:5500/index.html" target="_blank" class="btn btn-secondary" title="Open in browser">🌐 Open</a>
+                        </div>
+                    </div>
+
+                    <p>Download file references:</p>
+                    <div class="link-row">
+                        <input type="text" id="link-main-tool" value="ascii_library_tool.py" readonly class="link-input" aria-label="Main tool filename">
+                        <button onclick="copyToClipboard('link-main-tool')" class="btn btn-ghost" title="Copy link" id="copy-main-tool">📋 Copy</button>
+                    </div>
+                    <div class="link-row">
+                        <input type="text" id="link-fire" value="develop.py" readonly class="link-input" aria-label="Fire detection filename">
+                        <button onclick="copyToClipboard('link-fire')" class="btn btn-ghost" title="Copy link" id="copy-fire">📋 Copy</button>
+                    </div>
+                    <div class="link-row">
+                        <input type="text" id="link-va" value="tro_ly_ao_tong_hop.py" readonly class="link-input" aria-label="Virtual assistant filename">
+                        <button onclick="copyToClipboard('link-va')" class="btn btn-ghost" title="Copy link" id="copy-va">📋 Copy</button>
+                    </div>
+                    <div class="link-row">
+                        <input type="text" id="link-database" value="Database1.accdb" readonly class="link-input" aria-label="Database filename">
+                        <button onclick="copyToClipboard('link-database')" class="btn btn-ghost" title="Copy link" id="copy-database">📋 Copy</button>
+                    </div>
+                    <div class="link-row">
+                        <input type="text" id="link-termux" value="run_termux.py" readonly class="link-input" aria-label="Termux launcher filename">
+                        <button onclick="copyToClipboard('link-termux')" class="btn btn-ghost" title="Copy link" id="copy-termux">📋 Copy</button>
+                    </div>
+
+                    <p class="links-tip">💡 Tip: Press <code style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;background:rgba(124,58,237,0.18);border:1px solid rgba(124,58,237,0.3);padding:1px 6px;border-radius:4px;color:#c4b5fd;">Tab</code> to navigate links, <code style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;background:rgba(124,58,237,0.18);border:1px solid rgba(124,58,237,0.3);padding:1px 6px;border-radius:4px;color:#c4b5fd;">Enter</code> to activate.</p>
+                </div>
+            </div>
+
+            <!-- ── Keyboard Shortcuts ── -->
+            <div class="section" id="keyboard-shortcuts">
+                <h2 class="section-title">⌨️ Keyboard Shortcuts</h2>
+                <div class="glass-panel">
+                    <h4>Navigation &amp; Accessibility</h4>
+                    <div class="shortcut-item"><code>Tab</code> Navigate through all interactive elements</div>
+                    <div class="shortcut-item"><code>Shift + Tab</code> Navigate backwards</div>
+                    <div class="shortcut-item"><code>Enter</code> Activate focused button or link</div>
+                    <div class="shortcut-item"><code>Space</code> Activate focused button</div>
+                    <div class="shortcut-item"><code>Alt + D</code> Download main tool</div>
+                    <div class="shortcut-item"><code>Alt + L</code> Focus on links section</div>
+                    <div class="shortcut-item"><code>Alt + S</code> Focus search bar</div>
+                    <div class="shortcut-item"><code>?</code> Toggle keyboard shortcuts panel</div>
+                </div>
+            </div>
+
+            <!-- ── Footer ── -->
+            <footer class="footer">
+                <p><strong>ASCII Library Management Tool v2.0</strong></p>
+                <div class="footer-divider"></div>
+                <p>Developed by <strong>Khanh 2007</strong> &nbsp;·&nbsp; All rights reserved</p>
+                <p class="footer-tags">Cross-Platform &nbsp;·&nbsp; Open Source &nbsp;·&nbsp; Production Ready &nbsp;·&nbsp; 🌐 Cross-Browser Compatible</p>
+            </footer>
+
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         AUTH MODAL
+    ══════════════════════════════════════════ -->
+    <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <div class="auth-backdrop" id="auth-backdrop"></div>
+        <div class="auth-card">
+            <button class="auth-close" id="auth-close-btn" aria-label="Close">✕</button>
+
+            <!-- Header -->
+            <div class="auth-header">
+                <div class="auth-icon" aria-hidden="true">🔐</div>
+                <h2 class="auth-title" id="auth-modal-title">Welcome Back</h2>
+                <p class="auth-subtitle" id="auth-subtitle">Sign in to access your account</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="auth-tabs" role="tablist" aria-label="Authentication options">
+                <button class="auth-tab active" id="tab-login" role="tab" aria-selected="true" aria-controls="form-login" onclick="switchTab('login')">Sign In</button>
+                <button class="auth-tab" id="tab-register" role="tab" aria-selected="false" aria-controls="form-register" onclick="switchTab('register')">Create Account</button>
+            </div>
+
+            <!-- ── LOGIN FORM ── -->
+            <form class="auth-form active" id="form-login" role="tabpanel" aria-labelledby="tab-login" novalidate>
+
+                <div class="form-group">
+                    <label class="form-label" for="login-email">Email</label>
+                    <div class="form-input-wrap">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+                        <input class="form-input" type="email" id="login-email" name="login-email" placeholder="you@email.com" autocomplete="email" required>
+                    </div>
+                    <span class="form-error" id="login-email-err" role="alert">⚠ Please enter a valid email address.</span>
+                </div>
+
+                <div class="form-group">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <label class="form-label" for="login-pw">Password</label>
+                        <a href="#" class="forgot-link" id="forgot-link" onclick="handleForgotPw(event)">Forgot password?</a>
+                    </div>
+                    <div class="form-input-wrap">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input class="form-input" type="password" id="login-pw" name="login-pw" placeholder="••••••••" autocomplete="current-password" required>
+                        <button type="button" class="toggle-pw" aria-label="Toggle password visibility" onclick="togglePw('login-pw', this)">👁</button>
+                    </div>
+                    <span class="form-error" id="login-pw-err" role="alert">⚠ Password must be at least 6 characters.</span>
+                </div>
+
+                <label class="form-check">
+                    <input type="checkbox" id="login-remember">
+                    <span>Remember me for 30 days</span>
+                </label>
+
+                <button type="submit" class="btn-auth" id="login-submit-btn">Sign In</button>
+
+                <div class="auth-divider">or continue with</div>
+                <div class="social-btns">
+                    <button type="button" class="btn-social" onclick="handleSocialLogin('Google')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                        Google
+                    </button>
+                    <button type="button" class="btn-social" onclick="handleSocialLogin('GitHub')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.72-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.72.08-.72 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.81 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23.96-.27 1.98-.4 3-.4s2.04.13 3 .4c2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.21.69.82.57C20.56 21.8 24 17.31 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                        GitHub
+                    </button>
+                </div>
+            </form>
+
+            <!-- ── REGISTER FORM ── -->
+            <form class="auth-form" id="form-register" role="tabpanel" aria-labelledby="tab-register" novalidate>
+
+                <div class="form-group">
+                    <label class="form-label" for="reg-username">Username</label>
+                    <div class="form-input-wrap">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.58-7 8-7s8 3 8 7"/></svg>
+                        <input class="form-input" type="text" id="reg-username" name="reg-username" placeholder="khanh2007" autocomplete="username" minlength="3" required>
+                    </div>
+                    <span class="form-error" id="reg-username-err" role="alert">⚠ Username must be at least 3 characters.</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reg-email">Email</label>
+                    <div class="form-input-wrap">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+                        <input class="form-input" type="email" id="reg-email" name="reg-email" placeholder="you@email.com" autocomplete="email" required>
+                    </div>
+                    <span class="form-error" id="reg-email-err" role="alert">⚠ Please enter a valid email address.</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reg-pw">Password</label>
+                    <div class="form-input-wrap">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input class="form-input" type="password" id="reg-pw" name="reg-pw" placeholder="Create a strong password" autocomplete="new-password" minlength="6" required>
+                        <button type="button" class="toggle-pw" aria-label="Toggle password visibility" onclick="togglePw('reg-pw', this)">👁</button>
+                    </div>
+                    <div class="pw-strength" id="pw-strength" aria-live="polite">
+                        <div class="pw-strength-bar"><div class="pw-strength-fill" id="pw-strength-fill"></div></div>
+                        <span class="pw-strength-label" id="pw-strength-label">Enter a password</span>
+                    </div>
+                    <span class="form-error" id="reg-pw-err" role="alert">⚠ Password must be at least 6 characters.</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reg-confirm">Confirm Password</label>
+                    <div class="form-input-wrap">
+                        <svg class="form-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                        <input class="form-input" type="password" id="reg-confirm" name="reg-confirm" placeholder="Repeat your password" autocomplete="new-password" required>
+                    </div>
+                    <span class="form-error" id="reg-confirm-err" role="alert">⚠ Passwords do not match.</span>
+                </div>
+
+                <button type="submit" class="btn-auth" id="register-submit-btn">Create Account</button>
+
+                <p class="auth-terms">
+                    By creating an account you agree to our
+                    <a href="#" onclick="return false;">Terms of Service</a> and
+                    <a href="#" onclick="return false;">Privacy Policy</a>.
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Toast Container ── -->
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ── Scroll to Top ── -->
+    <button id="scroll-top" title="Back to top" aria-label="Scroll to top">↑</button>
+
+    <script>
+        'use strict';
+
+        /* ── Aurora Canvas ── */
+        (function () {
+            var canvas = document.getElementById('aurora-canvas');
+            var ctx = canvas.getContext('2d');
+            var blobs = [];
+            var W, H;
+
+            function resize() {
+                W = canvas.width  = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            }
+
+            function randomBlob() {
+                return {
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: (Math.random() - 0.5) * 0.4,
+                    r: 200 + Math.random() * 260,
+                    hue: [270, 230, 320][Math.floor(Math.random() * 3)],
+                    alpha: 0.06 + Math.random() * 0.1
+                };
+            }
+
+            function init() {
+                resize();
+                blobs = [];
+                for (var i = 0; i < 5; i++) blobs.push(randomBlob());
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+                blobs.forEach(function (b) {
+                    b.x += b.vx;
+                    b.y += b.vy;
+                    if (b.x < -b.r) b.x = W + b.r;
+                    if (b.x > W + b.r) b.x = -b.r;
+                    if (b.y < -b.r) b.y = H + b.r;
+                    if (b.y > H + b.r) b.y = -b.r;
+
+                    var g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+                    g.addColorStop(0, 'hsla(' + b.hue + ',80%,55%,' + b.alpha + ')');
+                    g.addColorStop(1, 'hsla(' + b.hue + ',60%,30%,0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+
+            window.addEventListener('resize', resize);
+            init();
+            draw();
+        })();
+
+        /* ── Toast ── */
+        function showToast(msg, icon) {
+            var container = document.getElementById('toast-container');
+            var toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = '<span class="toast-icon">' + (icon || '✅') + '</span><span>' + msg + '</span>';
+            container.appendChild(toast);
+            setTimeout(function () {
+                toast.classList.add('hide');
+                setTimeout(function () { container.removeChild(toast); }, 300);
+            }, 2500);
+        }
+
+        /* ── Copy to Clipboard ── */
+        window.copyToClipboard = function (elementId) {
+            var element = document.getElementById(elementId);
+            if (!element) return;
+            var text = element.value || element.textContent;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(function () { showToast('Copied: <em>' + text + '</em>', '📋'); })
+                    .catch(function () { showToast('Copy failed', '❌'); });
+            } else {
+                try {
+                    element.select();
+                    document.execCommand('copy');
+                    showToast('Copied: <em>' + text + '</em>', '📋');
+                } catch (e) {
+                    showToast('Unable to copy', '❌');
+                }
+            }
+        };
+
+        /* ── Search / Filter ── */
+        function setupSearch() {
+            var input = document.getElementById('card-search');
+            var navInput = document.getElementById('nav-search-input');
+            var cards = document.querySelectorAll('.download-card');
+            var noResults = document.getElementById('no-results');
+            var countEl = document.getElementById('search-count');
+
+            function filter(query) {
+                var q = query.trim().toLowerCase();
+                var visible = 0;
+
+                cards.forEach(function (card) {
+                    var text = (card.dataset.search || '') + ' ' + card.textContent;
+                    var match = !q || text.toLowerCase().indexOf(q) > -1;
+                    card.classList.toggle('hidden', !match);
+                    if (match) visible++;
+                });
+
+                if (q) {
+                    countEl.textContent = visible + ' result' + (visible !== 1 ? 's' : '');
+                    noResults.classList.toggle('visible', visible === 0);
+                } else {
+                    countEl.textContent = '';
+                    noResults.classList.remove('visible');
+                }
+            }
+
+            input.addEventListener('input', function () {
+                navInput.value = this.value;
+                filter(this.value);
+            });
+
+            navInput.addEventListener('input', function () {
+                input.value = this.value;
+                filter(this.value);
+            });
+        }
+
+        /* ── Scroll to Top ── */
+        function setupScrollTop() {
+            var btn = document.getElementById('scroll-top');
+            window.addEventListener('scroll', function () {
+                btn.classList.toggle('visible', window.scrollY > 320);
+            });
+            btn.addEventListener('click', function () {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        /* ── Audio Control ── */
+        window.toggleAudio = function() {
+            var audio = document.getElementById('bg-audio');
+            var btn = document.getElementById('nav-audio-btn');
+            if (audio.paused) {
+                audio.play();
+                btn.textContent = '🔊 Music';
+                btn.classList.add('btn-primary');
+                btn.classList.remove('btn-ghost');
+            } else {
+                audio.pause();
+                btn.textContent = '🔇 Music';
+                btn.classList.add('btn-ghost');
+                btn.classList.remove('btn-primary');
+            }
+        };
+
+        /* ── Auto-play Audio on First Interaction (Fallback) ── */
+        document.body.addEventListener('click', function fallbackPlayAudio() {
+            var audio = document.getElementById('bg-audio');
+            var btn = document.getElementById('nav-audio-btn');
+            if (audio && audio.paused) {
+                audio.play().then(function() {
+                    btn.textContent = '🔊 Music';
+                    btn.classList.add('btn-primary');
+                    btn.classList.remove('btn-ghost');
+                }).catch(function(e) {}); // Ignore play preventions silently
+            }
+            document.body.removeEventListener('click', fallbackPlayAudio);
+        }, { once: true });
+
+        /* ── Keyboard Shortcuts ── */
+        function setupKeyboard() {
+            document.addEventListener('keydown', function (e) {
+                if (e.altKey && e.key === 'd') {
+                    e.preventDefault();
+                    var btn = document.getElementById('btn-ascii-lib');
+                    if (btn) btn.click();
+                }
+                if (e.altKey && e.key === 'l') {
+                    e.preventDefault();
+                    var el = document.getElementById('link-main-tool');
+                    if (el) el.focus();
+                }
+                if (e.altKey && e.key === 's') {
+                    e.preventDefault();
+                    var s = document.getElementById('card-search');
+                    if (s) { s.focus(); s.select(); }
+                }
+                if (e.key === '?') {
+                    var target = document.getElementById('keyboard-shortcuts');
+                    if (target) {
+                        target.style.display = target.style.display === 'none' ? '' : 'none';
+                    }
+                }
+            });
+        }
+
+        /* ── Accessibility & Download Guard ── */
+        function enhanceAccessibility() {
+            document.querySelectorAll('a[download]').forEach(function (link) {
+                var file = link.getAttribute('href') || link.textContent;
+                if (!link.getAttribute('aria-label'))
+                    link.setAttribute('aria-label', 'Download ' + file);
+            });
+
+            // Enforce login requirement for downloads
+            document.addEventListener('click', function(e) {
+                var target = e.target.closest('a[download], a.btn-primary');
+                // Target links that are clearly meant to be downloads or external tools (not anchor links)
+                if (target && target.hasAttribute('href') && !target.getAttribute('href').startsWith('#') && target.getAttribute('href') !== 'javascript:void(0)') {
+                    if (!authState.loggedIn) {
+                        e.preventDefault();
+                        showToast('Please sign in to download files!', '🔒');
+                        openAuth('login');
+                    }
+                }
+            });
+        }
+
+        /* ── Browser Class ── */
+        function detectBrowser() {
+            var ua = navigator.userAgent;
+            var cls = ua.includes('Firefox') ? 'firefox'
+                    : ua.includes('Chrome')  ? 'chrome'
+                    : ua.includes('Safari')  ? 'safari'
+                    : /MSIE|Trident/.test(ua)? 'ie' : '';
+            if (cls) document.documentElement.classList.add(cls);
+        }
+
+        /* ── Init ── */
+        function init() {
+            detectBrowser();
+            setupSearch();
+            setupScrollTop();
+            setupKeyboard();
+            enhanceAccessibility();
+            setupAuth();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+        /* ══════════════════════════════════════════
+           AUTH SYSTEM
+        ══════════════════════════════════════════ */
+
+        /* ── Simple in-memory user store (demo) ── */
+        var authState = {
+            loggedIn: false,
+            user: null
+        };
+
+        /* Check localStorage for persisted session */
+        (function checkSession() {
+            try {
+                var saved = localStorage.getItem('auth_user');
+                if (saved) {
+                    authState.user = JSON.parse(saved);
+                    authState.loggedIn = true;
+                }
+            } catch (e) {}
+        })();
+
+        /* ── Open / Close modal ── */
+        window.openAuth = function (tab) {
+            var modal = document.getElementById('auth-modal');
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            switchTab(tab || 'login');
+            /* Focus first input after transition */
+            setTimeout(function () {
+                var firstInput = modal.querySelector('.auth-form.active .form-input');
+                if (firstInput) firstInput.focus();
+            }, 370);
+        };
+
+        function closeAuth() {
+            var modal = document.getElementById('auth-modal');
+            modal.classList.remove('open');
+            document.body.style.overflow = '';
+            clearErrors();
+        }
+
+        /* ── Switch tabs ── */
+        window.switchTab = function (tab) {
+            var isLogin = (tab === 'login');
+            document.getElementById('tab-login').classList.toggle('active', isLogin);
+            document.getElementById('tab-login').setAttribute('aria-selected', isLogin ? 'true' : 'false');
+            document.getElementById('tab-register').classList.toggle('active', !isLogin);
+            document.getElementById('tab-register').setAttribute('aria-selected', isLogin ? 'false' : 'true');
+            document.getElementById('form-login').classList.toggle('active', isLogin);
+            document.getElementById('form-register').classList.toggle('active', !isLogin);
+            document.getElementById('auth-modal-title').textContent = isLogin ? 'Welcome Back' : 'Create Account';
+            document.getElementById('auth-subtitle').textContent = isLogin ? 'Sign in to access your account' : 'Join the ASCII Library community';
+            clearErrors();
+        };
+
+        /* ── Toggle password visibility ── */
+        window.togglePw = function (inputId, btn) {
+            var input = document.getElementById(inputId);
+            var isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.textContent = isHidden ? '🙈' : '👁';
+            btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        };
+
+        /* ── Password Strength ── */
+        function measureStrength(pw) {
+            var score = 0;
+            if (pw.length >= 6)  score++;
+            if (pw.length >= 10) score++;
+            if (/[A-Z]/.test(pw)) score++;
+            if (/[0-9]/.test(pw)) score++;
+            if (/[^A-Za-z0-9]/.test(pw)) score++;
+            return score;
+        }
+
+        function updateStrength(pw) {
+            var fill  = document.getElementById('pw-strength-fill');
+            var label = document.getElementById('pw-strength-label');
+            if (!pw) {
+                fill.style.width = '0%';
+                fill.style.background = 'transparent';
+                label.textContent = 'Enter a password';
+                label.style.color = 'var(--text-muted)';
+                return;
+            }
+            var score = measureStrength(pw);
+            var pct   = (score / 5) * 100;
+            var info  = [
+                { label: 'Very Weak',  color: '#ef4444' },
+                { label: 'Weak',       color: '#f97316' },
+                { label: 'Fair',       color: '#eab308' },
+                { label: 'Strong',     color: '#22c55e' },
+                { label: 'Very Strong',color: '#10b981' }
+            ][Math.max(0, score - 1)] || { label: 'Very Weak', color: '#ef4444' };
+            fill.style.width = pct + '%';
+            fill.style.background = info.color;
+            label.textContent = info.label;
+            label.style.color = info.color;
+        }
+
+        /* ── Validation helpers ── */
+        function setError(inputId, errId, show) {
+            var input = document.getElementById(inputId);
+            var err   = document.getElementById(errId);
+            if (!input || !err) return;
+            input.classList.toggle('error', show);
+            input.classList.toggle('success', !show && input.value.length > 0);
+            err.classList.toggle('visible', show);
+        }
+
+        function clearErrors() {
+            var inputs = document.querySelectorAll('.form-input');
+            var errors = document.querySelectorAll('.form-error');
+            inputs.forEach(function (i) { i.classList.remove('error', 'success'); i.value = ''; });
+            errors.forEach(function (e) { e.classList.remove('visible'); });
+            updateStrength('');
+        }
+
+        function validateEmail(v) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+        }
+
+        /* ── Login Submission ── */
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            var email = document.getElementById('login-email').value;
+            var pw    = document.getElementById('login-pw').value;
+            var valid = true;
+
+            if (!validateEmail(email)) { setError('login-email', 'login-email-err', true); valid = false; }
+            else                        { setError('login-email', 'login-email-err', false); }
+
+            if (pw.length < 6) { setError('login-pw', 'login-pw-err', true); valid = false; }
+            else               { setError('login-pw', 'login-pw-err', false); }
+
+            if (!valid) return;
+
+            /* Simulate async login */
+            var btn = document.getElementById('login-submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Signing in…';
+
+            setTimeout(function () {
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+
+                var username = email.split('@')[0];
+                if (document.getElementById('login-remember').checked) {
+                    try { localStorage.setItem('auth_user', JSON.stringify({ name: username, email: email })); } catch(e) {}
+                }
+                loginSuccess({ name: username, email: email });
+            }, 1200);
+        }
+
+        /* ── Register Submission ── */
+        function handleRegisterSubmit(e) {
+            e.preventDefault();
+            var uname   = document.getElementById('reg-username').value;
+            var email   = document.getElementById('reg-email').value;
+            var pw      = document.getElementById('reg-pw').value;
+            var confirm = document.getElementById('reg-confirm').value;
+            var valid   = true;
+
+            if (uname.trim().length < 3) { setError('reg-username', 'reg-username-err', true); valid = false; }
+            else                          { setError('reg-username', 'reg-username-err', false); }
+
+            if (!validateEmail(email)) { setError('reg-email', 'reg-email-err', true); valid = false; }
+            else                        { setError('reg-email', 'reg-email-err', false); }
+
+            if (pw.length < 6) { setError('reg-pw', 'reg-pw-err', true); valid = false; }
+            else               { setError('reg-pw', 'reg-pw-err', false); }
+
+            if (confirm !== pw || confirm.length === 0) { setError('reg-confirm', 'reg-confirm-err', true); valid = false; }
+            else                                         { setError('reg-confirm', 'reg-confirm-err', false); }
+
+            if (!valid) return;
+
+            var btn = document.getElementById('register-submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Creating account…';
+
+            setTimeout(function () {
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+                try { localStorage.setItem('auth_user', JSON.stringify({ name: uname.trim(), email: email })); } catch(e) {}
+                loginSuccess({ name: uname.trim(), email: email });
+            }, 1400);
+        }
+
+        /* ── Post-login UI update ── */
+        function loginSuccess(user) {
+            authState.loggedIn = true;
+            authState.user = user;
+            closeAuth();
+
+            var initial = (user.name || 'U')[0].toUpperCase();
+            document.getElementById('nav-avatar').textContent = initial;
+            document.getElementById('nav-username').textContent = user.name;
+            document.getElementById('nav-auth-buttons').style.display = 'none';
+            document.getElementById('nav-user-area').classList.add('visible');
+
+            /* Unlock main content */
+            document.body.classList.remove('locked');
+            document.getElementById('login-gate').classList.add('hidden');
+
+            showToast('👋 Welcome, ' + user.name + '!', '🎉');
+        }
+
+        /* ── Logout ── */
+        window.handleLogout = function () {
+            authState.loggedIn = false;
+            authState.user = null;
+            try { localStorage.removeItem('auth_user'); } catch(e) {}
+            document.getElementById('nav-auth-buttons').style.display = '';
+            document.getElementById('nav-user-area').classList.remove('visible');
+
+            /* Lock main content again */
+            document.body.classList.add('locked');
+            document.getElementById('login-gate').classList.remove('hidden');
+
+            showToast('Signed out successfully', '👋');
+        };
+
+        /* ── Social login demo ── */
+        window.handleSocialLogin = function (provider) {
+            showToast('Connecting to ' + provider + '…', '🔗');
+            setTimeout(function () {
+                loginSuccess({ name: provider + '_User', email: provider.toLowerCase() + '@demo.com' });
+            }, 900);
+        };
+
+        /* ── Forgot password ── */
+        window.handleForgotPw = function (e) {
+            e.preventDefault();
+            var email = document.getElementById('login-email').value;
+            if (!validateEmail(email)) {
+                showToast('Enter your email first, then click Forgot password.', '📧');
+                document.getElementById('login-email').focus();
+                return;
+            }
+            showToast('Reset link sent to ' + email, '📧');
+        };
+
+        /* ── Setup auth bindings ── */
+        function setupAuth() {
+            /* Restore session */
+            if (authState.loggedIn && authState.user) {
+                loginSuccess(authState.user);
+            }
+
+            /* Close on backdrop click */
+            document.getElementById('auth-backdrop').addEventListener('click', closeAuth);
+            document.getElementById('auth-close-btn').addEventListener('click', closeAuth);
+
+            /* Close on Escape */
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    var modal = document.getElementById('auth-modal');
+                    if (modal.classList.contains('open')) closeAuth();
+                }
+            });
+
+            /* Form submissions */
+            document.getElementById('form-login').addEventListener('submit', handleLoginSubmit);
+            document.getElementById('form-register').addEventListener('submit', handleRegisterSubmit);
+
+            /* Password strength live update */
+            document.getElementById('reg-pw').addEventListener('input', function () {
+                updateStrength(this.value);
+                var confirmVal = document.getElementById('reg-confirm').value;
+                if (confirmVal) {
+                    setError('reg-confirm', 'reg-confirm-err', confirmVal !== this.value);
+                }
+            });
+
+            /* Confirm password live match */
+            document.getElementById('reg-confirm').addEventListener('input', function () {
+                var pw = document.getElementById('reg-pw').value;
+                setError('reg-confirm', 'reg-confirm-err', this.value !== pw && this.value.length > 0);
+            });
+
+            /* Keyboard: Enter on avatar = logout */
+            document.getElementById('nav-avatar').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') handleLogout();
+            });
+        }
+
+        /* ══════════════════════════════════════════
+           GATE FORM SYSTEM (Separate from modal)
+        ══════════════════════════════════════════ */
+
+        /* ── Switch Gate Tabs ── */
+        window.switchGateTab = function(tab) {
+            var isLogin = (tab === 'login');
+            document.getElementById('gate-tab-login').classList.toggle('active', isLogin);
+            document.getElementById('gate-tab-register').classList.toggle('active', !isLogin);
+            document.getElementById('gate-form-login').classList.toggle('active', isLogin);
+            document.getElementById('gate-form-register').classList.toggle('active', !isLogin);
+            clearGateErrors();
+        };
+
+        /* ── Toggle Gate Password Visibility ── */
+        window.toggleGatePw = function(inputId, btn) {
+            var input = document.getElementById(inputId);
+            var isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.textContent = isHidden ? '🙈' : '👁';
+        };
+
+        /* ── Gate Password Strength ── */
+        window.updateGateStrength = function(pw) {
+            var fill  = document.getElementById('gate-pw-fill');
+            var label = document.getElementById('gate-pw-label');
+            if (!pw) {
+                fill.style.width = '0%';
+                fill.style.background = 'transparent';
+                label.textContent = 'Enter a password';
+                label.style.color = 'var(--text-muted)';
+                return;
+            }
+            var score = measureStrength(pw);
+            var pct   = (score / 5) * 100;
+            var info  = [
+                { label: 'Very Weak',   color: '#ef4444' },
+                { label: 'Weak',        color: '#f97316' },
+                { label: 'Fair',        color: '#eab308' },
+                { label: 'Strong',      color: '#22c55e' },
+                { label: 'Very Strong', color: '#10b981' }
+            ][Math.max(0, score - 1)] || { label: 'Very Weak', color: '#ef4444' };
+            fill.style.width = pct + '%';
+            fill.style.background = info.color;
+            label.textContent = info.label;
+            label.style.color = info.color;
+        };
+
+        /* ── Gate Error Helpers ── */
+        function setGateError(inputId, errId, show) {
+            var input = document.getElementById(inputId);
+            var err   = document.getElementById(errId);
+            if (!input || !err) return;
+            input.classList.toggle('error', show);
+            err.classList.toggle('visible', show);
+        }
+
+        function clearGateErrors() {
+            var inputs = document.querySelectorAll('.gate-form .form-input');
+            var errors = document.querySelectorAll('.gate-form .form-error');
+            inputs.forEach(function(i) { i.classList.remove('error'); i.value = ''; });
+            errors.forEach(function(e) { e.classList.remove('visible'); });
+            updateGateStrength('');
+        }
+
+        /* ── Gate Login Submit ── */
+        window.handleGateLogin = function(e) {
+            e.preventDefault();
+            var email = document.getElementById('gate-login-email').value;
+            var pw    = document.getElementById('gate-login-pw').value;
+            var valid = true;
+
+            if (!validateEmail(email)) { setGateError('gate-login-email', 'gate-login-email-err', true); valid = false; }
+            else                        { setGateError('gate-login-email', 'gate-login-email-err', false); }
+
+            if (pw.length < 6) { setGateError('gate-login-pw', 'gate-login-pw-err', true); valid = false; }
+            else               { setGateError('gate-login-pw', 'gate-login-pw-err', false); }
+
+            if (!valid) return;
+
+            var btn = document.getElementById('gate-login-submit');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Signing in…';
+
+            setTimeout(function() {
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+                var username = email.split('@')[0];
+                try { localStorage.setItem('auth_user', JSON.stringify({ name: username, email: email })); } catch(ex) {}
+                loginSuccess({ name: username, email: email });
+            }, 1200);
+        };
+
+        /* ── Gate Register Submit ── */
+        window.handleGateRegister = function(e) {
+            e.preventDefault();
+            var uname   = document.getElementById('gate-reg-username').value;
+            var email   = document.getElementById('gate-reg-email').value;
+            var pw      = document.getElementById('gate-reg-pw').value;
+            var confirm = document.getElementById('gate-reg-confirm').value;
+            var valid   = true;
+
+            if (uname.trim().length < 3) { setGateError('gate-reg-username', 'gate-reg-username-err', true); valid = false; }
+            else                          { setGateError('gate-reg-username', 'gate-reg-username-err', false); }
+
+            if (!validateEmail(email)) { setGateError('gate-reg-email', 'gate-reg-email-err', true); valid = false; }
+            else                        { setGateError('gate-reg-email', 'gate-reg-email-err', false); }
+
+            if (pw.length < 6) { setGateError('gate-reg-pw', 'gate-reg-pw-err', true); valid = false; }
+            else               { setGateError('gate-reg-pw', 'gate-reg-pw-err', false); }
+
+            if (confirm !== pw || confirm.length === 0) { setGateError('gate-reg-confirm', 'gate-reg-confirm-err', true); valid = false; }
+            else                                         { setGateError('gate-reg-confirm', 'gate-reg-confirm-err', false); }
+
+            if (!valid) return;
+
+            var btn = document.getElementById('gate-register-submit');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Creating account…';
+
+            setTimeout(function() {
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+                try { localStorage.setItem('auth_user', JSON.stringify({ name: uname.trim(), email: email })); } catch(ex) {}
+                loginSuccess({ name: uname.trim(), email: email });
+            }, 1400);
+        };
+
+    </script>
+    <!-- Sakura Effect Script -->
+    <style>
+        #sakura-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+    </style>
+    <script>
+        (function() {
+            // 1. Setup Petals Canvas
+            const petalCanvas = document.createElement('canvas');
+            petalCanvas.id = 'sakura-overlay';
+            document.body.appendChild(petalCanvas);
+            const pCtx = petalCanvas.getContext('2d');
+            let pWidth, pHeight;
+
+            function resizePetalCanvas() {
+                pWidth = petalCanvas.width = window.innerWidth;
+                pHeight = petalCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizePetalCanvas);
+            resizePetalCanvas();
+
+            const petals = [];
+            for (let i = 0; i < 45; i++) {
+                petals.push({
+                    x: Math.random() * pWidth,
+                    y: Math.random() * pHeight - pHeight,
+                    size: Math.random() * 5 + 4,
+                    speedX: Math.random() * 2 - 1,
+                    speedY: Math.random() * 1.5 + 1.2,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: Math.random() * 0.05 - 0.025
+                });
+            }
+
+            function drawPetal(p) {
+                pCtx.save();
+                pCtx.translate(p.x, p.y);
+                pCtx.rotate(p.angle);
+                pCtx.beginPath();
+                
+                // Elegant petal shape
+                pCtx.moveTo(0, 0);
+                pCtx.bezierCurveTo(p.size/2, -p.size, p.size*1.5, -p.size, p.size*2, 0);
+                pCtx.bezierCurveTo(p.size*1.5, p.size, p.size/2, p.size, 0, 0);
+                
+                // Gradient for petals
+                let grad = pCtx.createLinearGradient(0, -p.size, p.size*2, p.size);
+                grad.addColorStop(0, 'rgba(255, 228, 230, 0.9)'); 
+                grad.addColorStop(1, 'rgba(244, 114, 182, 0.8)'); 
+                
+                pCtx.fillStyle = grad;
+                pCtx.shadowColor = 'rgba(236, 72, 153, 0.4)';
+                pCtx.shadowBlur = 5;
+                pCtx.fill();
+                pCtx.restore();
+            }
+
+            function animatePetals() {
+                pCtx.clearRect(0, 0, pWidth, pHeight);
+                for (let p of petals) {
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    p.angle += p.spin;
+
+                    // Wave motion
+                    p.x += Math.sin(p.y / 60) * 0.5;
+
+                    if (p.y > pHeight + p.size) {
+                        p.y = -p.size - 10;
+                        p.x = Math.random() * pWidth;
+                    }
+                    drawPetal(p);
+                }
+                requestAnimationFrame(animatePetals);
+            }
+            animatePetals();
+
+
+
+        })();
+    </script>
+</body>
+</html>
